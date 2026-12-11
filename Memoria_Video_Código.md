@@ -238,7 +238,33 @@ stateDiagram-v2
 
 Figura 3.5: Diagrama de la máquina de estados principal con los modos NORMAL, SET_UP y FALLA.
 
-(Pendiente: imagen del diagrama de la máquina de estados del subsistema de riego automático — Figura 3.6).
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> ESPERA : task_pwm_init()
+
+    ESPERA : entry / pwm_bomba = 0
+    ESPERA : do / Comparar adc_value con umbral_humedad_suelo
+
+    REGANDO : entry / pwm_bomba = 100, iniciar_timer_riego()
+    REGANDO : do / Mantener riego activo hasta cumplir tiempo fijo
+
+    ABSORCION : entry / pwm_bomba = 0, iniciar_timer_absorcion()
+    ABSORCION : do / Esperar filtracion antes de reevaluar humedad
+
+    MANUAL : do / pwm_bomba segun bomba_manual_state o LLAVE_BOMBA
+
+    ESPERA --> REGANDO : [adc_value > umbral_humedad_suelo]
+    REGANDO --> ABSORCION : [tiempo_riego cumplido]
+    ABSORCION --> ESPERA : [tiempo_absorcion cumplido]
+
+    ESPERA --> MANUAL : [bomba_manual_override || llave_bomba]
+    REGANDO --> MANUAL : [bomba_manual_override || llave_bomba]
+    ABSORCION --> MANUAL : [bomba_manual_override || llave_bomba]
+    MANUAL --> ESPERA : [!bomba_manual_override && !llave_bomba]
+```
+
+Figura 3.6: Diagrama de la máquina de estados del subsistema de riego automático y control manual.
 
 ### 3.2.4 Fragmentos relevantes de código
 
