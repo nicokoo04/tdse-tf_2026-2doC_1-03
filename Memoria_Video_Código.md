@@ -155,12 +155,25 @@ Tabla 3.1: Lista de componentes de hardware del prototipo (pendiente de confirma
 
 En la tabla 3.2 se completará la asignación final de pines del microcontrolador NUCLEO-F103RB una vez finalizado el ruteo del PCB.
 
-Tabla 3.2: Asignación de pines del microcontrolador STM32 NUCLEO-F103RB (pendiente).
+Tabla 3.2: Asignación de pines del microcontrolador STM32 NUCLEO-F103RB.
 
-| Pin STM32 | Periférico / Modo | Dirección | Señal / Módulo conectado |
+| **Pin STM32** | **Periférico / Modo** | **Dirección** | **Señal / Módulo conectado** |
 | :--- | :--- | :---: | :--- |
-| [Pendiente] | [Pendiente] | [Pendiente] | [Pendiente] |
-
+| PA0 | ADC1_IN0 (Analógico) | Entrada | Sensor de humedad de suelo (salida analógica) |
+| PA2 | USART2_TX | Salida | Comunicación serie de depuración (*ST-Link Virtual COM Port*) |
+| PA3 | USART2_RX | Entrada | Comunicación serie de depuración (*ST-Link Virtual COM Port*) |
+| PA5 | GPIO_Output (LD2) | Salida | LED verde integrado en placa Nucleo (indicador de estado) |
+| PA6 | TIM3_CH1 (PWM) | Salida | Actuador de bomba de agua (simulado mediante LED) |
+| PA7 | TIM3_CH2 (PWM) | Salida | Actuador de ventilador (simulado mediante LED) |
+| PA10 | GPIO_Input (Pull-up, BTN) | Entrada | Pulsador externo de encendido y apagado general |
+| PB0 | TIM3_CH3 (PWM, BUZZER) | Salida | Zumbador (*buzzer*) para alarma sonora por suelo seco |
+| PB3 | GPIO_Input (Pull-up, LLAVE_LUZ) | Entrada | Interruptor *dip switch* 1 (habilitación/anulación manual de iluminación) |
+| PB4 | GPIO_Input (Pull-up, LLAVE_BOMBA) | Entrada | Interruptor *dip switch* 2 (habilitación/anulación manual de bomba) |
+| PB5 | GPIO_Input (Pull-up, LLAVE_VENT) | Entrada | Interruptor *dip switch* 3 (habilitación/anulación manual de ventilador) |
+| PB6 | GPIO_Output (LUZ_LED) | Salida | Iluminación LED para estimulación fotosintética |
+| PB10 | USART3_TX | Salida | Módulo Bluetooth HM-10 (conectado al pin RXD del módulo) |
+| PB11 | USART3_RX | Entrada | Módulo Bluetooth HM-10 (conectado al pin TXD del módulo) |
+| PC13 | GPIO_EXTI13 (B1) | Entrada | Pulsador azul integrado en placa Nucleo |
 ## 3.2 Firmware del sistema SmartGrow
 
 El firmware se desarrolla en lenguaje C utilizando la herramienta STM32CubeIDE y las bibliotecas HAL provistas por STMicroelectronics. Se adopta una arquitectura Bare Metal (sin sistema operativo) diseñada bajo el enfoque Event-Triggered System.
