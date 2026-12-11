@@ -323,7 +323,9 @@ Tabla 4.2: Asignación de memoria del firmware final por secciones y regiones (p
 
 El factor de uso de la CPU ($U$) se calculará a partir de los tiempos de ejecución en el peor caso (WCET) de cada tarea respecto de su período, según la ecuación (4.1):
 
-$$U = \sum_{i=1}^{n} \frac{\text{WCET}_i}{T_i} \tag{4.1}$$
+$$
+U = \sum_{i=1}^{n} \frac{\text{WCET}_i}{T_i} \qquad (4.1)
+$$
 
 Tabla 4.3: Tiempos de ejecución en el peor caso (WCET) y factor de uso de la CPU (pendiente).
 
