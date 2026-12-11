@@ -276,7 +276,7 @@ c
 
 ### 3.2.5 Repositorio del trabajo
 
-* Repositorio del trabajo en GitHub: [Pendiente: enlace al repositorio del proyecto].
+* Repositorio del trabajo en GitHub: (https://github.com/nicokoo04/tdse-tf_2026-2doC_1-03/tree/main)
 
 ---
 
