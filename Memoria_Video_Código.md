@@ -331,7 +331,11 @@ Tabla 4.3: Tiempos de ejecución en el peor caso (WCET) y factor de uso de la CP
 
 | Tarea | Período $T_i$ (ms) | WCET medido (µs) | Aporte al uso de CPU (%) |
 | :--- | :---: | :---: | :---: |
-| [Pendiente] | [Pendiente] | [Pendiente] | [Pendiente] % |
+| task_button | [Pendiente] | [Pendiente] | [Pendiente] % |
+| task_adc | [Pendiente] | [Pendiente] | [Pendiente] % |
+| task_pwm | [Pendiente] | [Pendiente] | [Pendiente] % |
+| task_light | [Pendiente] | [Pendiente] | [Pendiente] % |
+| task_bt | [Pendiente] | [Pendiente] | [Pendiente] % |
 | *Total del ciclo* | *1,0* | *[Pendiente]* | *[Pendiente] %* |
 
 ## 4.3 Pruebas de integración
