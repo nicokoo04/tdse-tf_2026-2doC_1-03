@@ -349,4 +349,4 @@ Tabla 6.1: Uso declarado de herramientas de inteligencia artificial.
 
 [4] A. Lutenberg, P. Gomez y E. Pernia, A Beginner's Guide to Designing Embedded System Applications on Arm Cortex-M Microcontrollers, Arm Education Media, 2022.
 
-[5] [Pendiente: agregar hoja de datos del módulo Bluetooth HM-10 y del sensor de humedad de suelo utilizado.]
+[5] Jinan Huamao Technology Co., Ltd., "HM Bluetooth module datasheet (Bluetooth 4.0 BLE module, Datasheet V303)". Disponible en: https://www.alldatasheet.com/datasheet-pdf/pdf/1179058/ETC1/HM-10.html
