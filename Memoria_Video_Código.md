@@ -224,7 +224,7 @@ stateDiagram-v2
     state MODO_FALLA {
         [*] --> ALARMA_ACTIVA
         ALARMA_ACTIVA : entry / Apagar actuadores (bomba, luz, ventilador = 0)
-        ALARMA_ACTIVA : entry / Activar buzzer (1 Hz) y alerta en LCD / BLE
+        ALARMA_ACTIVA : entry / Activar buzzer (1 Hz) y alerta en LCD y BLE
         ALARMA_ACTIVA : do / Monitorear condicion de recuperacion
         ALARMA_ACTIVA : exit / Apagar buzzer de alarma
     }
@@ -234,7 +234,9 @@ stateDiagram-v2
     MODO_NORMAL --> MODO_FALLA : ev_falla [adc_value >= UMBRAL_BUZZER || error_sensor]
     MODO_SET_UP --> MODO_FALLA : ev_falla [adc_value >= UMBRAL_BUZZER || error_sensor]
     MODO_FALLA --> MODO_NORMAL : ev_recuperacion [adc_value < UMBRAL_BUZZER && sensor_ok]
-(Pendiente: imagen del diagrama de la máquina de estados principal con los modos NORMAL, SET_UP y FALLA — Figura 3.5).
+```
+
+Figura 3.5: Diagrama de la máquina de estados principal con los modos NORMAL, SET_UP y FALLA.
 
 (Pendiente: imagen del diagrama de la máquina de estados del subsistema de riego automático — Figura 3.6).
 
