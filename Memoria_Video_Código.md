@@ -151,7 +151,12 @@ Tabla 3.1: Lista de componentes de hardware del prototipo (pendiente de confirma
 | :--- | :--- | :---: | :--- |
 | Placa STM32 NUCLEO-F103RB | Obligatorio | 1 | Unidad central de procesamiento y periféricos integrados |
 | PCB diseñado y fabricado al efecto | Obligatorio | 1 | Soporte mecánico e interconexión eléctrica definitiva |
-| [Pendiente: completar resto de materiales] | [Pendiente] | [Pendiente] | [Pendiente] |
+| Módulo Bluetooth BLE HM-10 | Comunicación | 1 | Enlace inalámbrico UART a 9600 bps con la aplicación móvil |
+| Sensor de humedad de suelo analógico | Sensor | 1 | Medición de humedad del sustrato mediante entrada ADC |
+| Diodos LED indicadores y resistencias | Actuación | 3 | Simulación visual de bomba de agua, ventilador e iluminación |
+| Zumbador (buzzer) | Indicador | 1 | Alarma sonora modulada por PWM ante sequía crítica del suelo |
+| Pulsador táctil | Interfaz local | 1 | Encendido y apagado general del sistema con antirrebote |
+| Banco de interruptores dip switch (3 vías) | Interfaz local | 1 | Habilitación o anulación manual de luz, bomba y ventilador |
 
 En la tabla 3.2 se completará la asignación final de pines del microcontrolador NUCLEO-F103RB una vez finalizado el ruteo del PCB.
 
@@ -192,12 +197,13 @@ Tabla 3.3: Descripción de los módulos y tareas del firmware (pendiente de cier
 
 | Módulo / Tarea | Tipo de ejecución | Periférico / Recurso | Responsabilidad principal |
 | :--- | :--- | :--- | :--- |
-| [Pendiente: tarea de sensores] | Temporizada ([Pendiente] ms) | ADC | Adquisición de humedad del suelo |
-| [Pendiente: tarea de entradas] | Temporizada ([Pendiente] ms) | GPIO (polling no bloqueante) | Lectura y antirrebote de botones y dip switches |
-| [Pendiente: tarea de sistema] | Por eventos | Colas de eventos / FSM | Gestión de modos (NORMAL, SET_UP, FALLA) y control |
-| [Pendiente: tarea de actuadores] | Por eventos / Temporizada | GPIO y Timer PWM | Control de salidas de bomba, ventilador (PWM), luces y buzzer |
-| [Pendiente: tarea de comunicaciones] | Por eventos | UART (interrupción) | Comunicación con HM-10, menú interactivo y telemetría |
-| [Pendiente: almacenamiento Flash] | A demanda | Memoria Flash interna | Persistencia de umbrales y configuración de SET_UP |
+| app (despachador) | Cíclica (1 ms) | SysTick y contador DWT | Ejecución secuencial de tareas y medición de tiempos de peor caso (WCET) |
+| task_button | Temporizada (1 ms) | GPIO (PA10 con pull-up) | Lectura y filtrado antirrebote (50 ms) del pulsador general mediante FSM |
+| task_adc | Temporizada (1 ms) | ADC1 (canal IN0 en PA0) | Conversión analógico-digital del sensor de humedad de suelo |
+| task_pwm | Temporizada / FSM | TIM3 (PWM CH1, CH2, CH3) y GPIO | Control de riego (ESPERA, REGANDO, ABSORCION, MANUAL), ventilador, buzzer y llaves |
+| task_light | Temporizada (1 s) | GPIO (PB6 y PB3) | Ciclo diario programable de iluminación y anulación manual |
+| task_bt | Por interrupción / 1 s | USART3 (9600 bps) | Recepción no bloqueante de comandos BLE y envío periódico de telemetría |
+| task_system y Flash | Por eventos / A demanda | Colas de eventos y Flash interna | Gestión de modos globales (NORMAL, SET_UP, FALLA) y guardado de umbrales |
 
 ### 3.2.3 Máquinas de estado finitas
 
@@ -268,11 +274,44 @@ Figura 3.6: Diagrama de la máquina de estados del subsistema de riego automáti
 
 ### 3.2.4 Fragmentos relevantes de código
 
-[Pendiente: fragmento de código relevante extraído del proyecto en STM32CubeIDE y su correspondiente explicación línea por línea (Código 3.1).]
+En el código 3.1 se presenta la función principal de planificación del ejecutivo cíclico (app_update) implementada en el archivo app.c, encargada de despachar las tareas cada 1 ms y registrar el tiempo de ejecución en el peor caso (WCET) mediante el contador de ciclos DWT.
 
-c
-// Código 3.1: [Pendiente — fragmento relevante del Super-Loop / FSM / bajo consumo]
+```c
+void app_update(void)
+{
+    uint32_t index;
+    uint32_t cycle_counter_time_us;
+    uint32_t current_tick = HAL_GetTick();
 
+    if (G_APP_TICK_CNT_INI < g_app_tick_cnt)
+    {
+        g_app_tick_cnt--;
+        g_app_cnt++;
+        g_app_time_us = 0;
+
+        for (index = 0; TASK_QTY > index; index++)
+        {
+            cycle_counter_reset();
+            (*task_cfg_list[index].task_update)(task_cfg_list[index].parameters);
+            cycle_counter_time_us = cycle_counter_time_us();
+
+            g_app_time_us += cycle_counter_time_us;
+            if (task_dta_list[index].WCET < cycle_counter_time_us)
+            {
+                task_dta_list[index].WCET = cycle_counter_time_us;
+            }
+        }
+    }
+}
+```
+
+Código 3.1: Planificador no bloqueante del Super-Loop y medición de WCET en app.c.
+
+El funcionamiento de la rutina mostrada en el código 3.1 se detalla a continuación:
+
+* Verificación de base de tiempo (líneas 7 a 11): la condición evalúa la variable volátil g_app_tick_cnt, incrementada cada 1 ms por la interrupción del SysTick. Al detectarse un tick pendiente, se decrementa el contador de ticks y se reinicia el acumulador de tiempo del ciclo.
+* Despacho modular de tareas (líneas 13 a 17): mediante un bucle que recorre el arreglo de estructuras task_cfg_list, se invoca por puntero a función la actualización de cada tarea pasándole como argumento la estructura global shared_data.
+* Medición de tiempo de ejecución en el peor caso (líneas 15 a 23): antes y después de ejecutar cada tarea se reinicia y consulta el contador por hardware DWT a través de cycle_counter_reset y cycle_counter_time_us. Si la duración obtenida supera el máximo histórico almacenado en task_dta_list[index].WCET, se actualiza dicho registro para el análisis posterior de uso de CPU.
 
 ### 3.2.5 Repositorio del trabajo
 
