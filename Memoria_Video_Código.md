@@ -203,6 +203,37 @@ Tabla 3.3: Descripción de los módulos y tareas del firmware (pendiente de cier
 
 El comportamiento del sistema se modela mediante máquinas de estado finitas (FSM). La máquina principal gestiona los modos NORMAL, SET_UP y FALLA, complementada por máquinas específicas para el control de riego.
 
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> MODO_NORMAL : Power ON / app_init()
+
+    state MODO_NORMAL {
+        [*] --> OPERACION_AUTO
+        OPERACION_AUTO : entry / Habilitar control automatico y telemetria BLE
+        OPERACION_AUTO : do / Ejecutar monitoreo ADC, riego, ciclo de luz y LCD
+    }
+
+    state MODO_SET_UP {
+        [*] --> CONFIG_UMBRALES
+        CONFIG_UMBRALES : entry / Inhibir actuadores automaticos (bomba = 0)
+        CONFIG_UMBRALES : do / Mostrar menu interactivo en LCD y leer pulsadores
+        CONFIG_UMBRALES : exit / Activar flash_save_requested = true
+    }
+
+    state MODO_FALLA {
+        [*] --> ALARMA_ACTIVA
+        ALARMA_ACTIVA : entry / Apagar actuadores (bomba, luz, ventilador = 0)
+        ALARMA_ACTIVA : entry / Activar buzzer (1 Hz) y alerta en LCD / BLE
+        ALARMA_ACTIVA : do / Monitorear condicion de recuperacion
+        ALARMA_ACTIVA : exit / Apagar buzzer de alarma
+    }
+
+    MODO_NORMAL --> MODO_SET_UP : ev_btn_menu [pulsacion larga]
+    MODO_SET_UP --> MODO_NORMAL : ev_btn_ok [confirmar cambios]
+    MODO_NORMAL --> MODO_FALLA : ev_falla [adc_value >= UMBRAL_BUZZER || error_sensor]
+    MODO_SET_UP --> MODO_FALLA : ev_falla [adc_value >= UMBRAL_BUZZER || error_sensor]
+    MODO_FALLA --> MODO_NORMAL : ev_recuperacion [adc_value < UMBRAL_BUZZER && sensor_ok]
 (Pendiente: imagen del diagrama de la máquina de estados principal con los modos NORMAL, SET_UP y FALLA — Figura 3.5).
 
 (Pendiente: imagen del diagrama de la máquina de estados del subsistema de riego automático — Figura 3.6).
