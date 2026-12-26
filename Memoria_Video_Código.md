@@ -1,4 +1,4 @@
-<img src="Imagenes/logo_fiuba.png" alt="Logo FIUBA" width="50%">
+<img src="Imagenes/fiuba_logo.png" alt="Logo FIUBA" width="50%">
 
 
 # SmartGrow (Cuidador de planta automático)
